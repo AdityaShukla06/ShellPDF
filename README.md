@@ -66,11 +66,14 @@ ShellPDF.exe --unregister-context-menu
 
 ## Screenshots
 
-Below are references to application screenshots:
+### Main Application Window
+![Main Window](docs/screenshots/main_window.png)
 
-1. **Main Window**: `docs/screenshots/main_window.png` (Application interface with file queue and metrics)
-2. **Context Menu**: `docs/screenshots/context_menu.png` (Windows Explorer right-click integration)
-3. **Conversion Progress**: `docs/screenshots/conversion_progress.png` (Progress dashboard and status bar)
+### Windows Explorer Context Menu Integration
+![Context Menu](docs/screenshots/context_menu.png)
+
+### Batch Conversion Progress
+![Conversion Progress](docs/screenshots/conversion_progress.png)
 
 ## Building from Source
 
