@@ -1,0 +1,76 @@
+Windows Registry Editor Version 5.00
+
+[HKEY_CURRENT_USER\Software\Classes\SystemFileAssociations\.doc\Shell\ShellPDF.ConvertToPDF]
+@="Convert to PDF with ShellPDF"
+[HKEY_CURRENT_USER\Software\Classes\SystemFileAssociations\.doc\Shell\ShellPDF.ConvertToPDF\command]
+@="C:\\Users\\adity\\AppData\\Local\\Programs\\Python\\Python314\\python.exe \"D:\\project\\ShellPDF\\main.py\" \"%1\""
+
+[HKEY_CURRENT_USER\Software\Classes\SystemFileAssociations\.docx\Shell\ShellPDF.ConvertToPDF]
+@="Convert to PDF with ShellPDF"
+[HKEY_CURRENT_USER\Software\Classes\SystemFileAssociations\.docx\Shell\ShellPDF.ConvertToPDF\command]
+@="C:\\Users\\adity\\AppData\\Local\\Programs\\Python\\Python314\\python.exe \"D:\\project\\ShellPDF\\main.py\" \"%1\""
+
+[HKEY_CURRENT_USER\Software\Classes\SystemFileAssociations\.xls\Shell\ShellPDF.ConvertToPDF]
+@="Convert to PDF with ShellPDF"
+[HKEY_CURRENT_USER\Software\Classes\SystemFileAssociations\.xls\Shell\ShellPDF.ConvertToPDF\command]
+@="C:\\Users\\adity\\AppData\\Local\\Programs\\Python\\Python314\\python.exe \"D:\\project\\ShellPDF\\main.py\" \"%1\""
+
+[HKEY_CURRENT_USER\Software\Classes\SystemFileAssociations\.xlsx\Shell\ShellPDF.ConvertToPDF]
+@="Convert to PDF with ShellPDF"
+[HKEY_CURRENT_USER\Software\Classes\SystemFileAssociations\.xlsx\Shell\ShellPDF.ConvertToPDF\command]
+@="C:\\Users\\adity\\AppData\\Local\\Programs\\Python\\Python314\\python.exe \"D:\\project\\ShellPDF\\main.py\" \"%1\""
+
+[HKEY_CURRENT_USER\Software\Classes\SystemFileAssociations\.ppt\Shell\ShellPDF.ConvertToPDF]
+@="Convert to PDF with ShellPDF"
+[HKEY_CURRENT_USER\Software\Classes\SystemFileAssociations\.ppt\Shell\ShellPDF.ConvertToPDF\command]
+@="C:\\Users\\adity\\AppData\\Local\\Programs\\Python\\Python314\\python.exe \"D:\\project\\ShellPDF\\main.py\" \"%1\""
+
+[HKEY_CURRENT_USER\Software\Classes\SystemFileAssociations\.pptx\Shell\ShellPDF.ConvertToPDF]
+@="Convert to PDF with ShellPDF"
+[HKEY_CURRENT_USER\Software\Classes\SystemFileAssociations\.pptx\Shell\ShellPDF.ConvertToPDF\command]
+@="C:\\Users\\adity\\AppData\\Local\\Programs\\Python\\Python314\\python.exe \"D:\\project\\ShellPDF\\main.py\" \"%1\""
+
+[HKEY_CURRENT_USER\Software\Classes\SystemFileAssociations\.odt\Shell\ShellPDF.ConvertToPDF]
+@="Convert to PDF with ShellPDF"
+[HKEY_CURRENT_USER\Software\Classes\SystemFileAssociations\.odt\Shell\ShellPDF.ConvertToPDF\command]
+@="C:\\Users\\adity\\AppData\\Local\\Programs\\Python\\Python314\\python.exe \"D:\\project\\ShellPDF\\main.py\" \"%1\""
+
+[HKEY_CURRENT_USER\Software\Classes\SystemFileAssociations\.ods\Shell\ShellPDF.ConvertToPDF]
+@="Convert to PDF with ShellPDF"
+[HKEY_CURRENT_USER\Software\Classes\SystemFileAssociations\.ods\Shell\ShellPDF.ConvertToPDF\command]
+@="C:\\Users\\adity\\AppData\\Local\\Programs\\Python\\Python314\\python.exe \"D:\\project\\ShellPDF\\main.py\" \"%1\""
+
+[HKEY_CURRENT_USER\Software\Classes\SystemFileAssociations\.odp\Shell\ShellPDF.ConvertToPDF]
+@="Convert to PDF with ShellPDF"
+[HKEY_CURRENT_USER\Software\Classes\SystemFileAssociations\.odp\Shell\ShellPDF.ConvertToPDF\command]
+@="C:\\Users\\adity\\AppData\\Local\\Programs\\Python\\Python314\\python.exe \"D:\\project\\ShellPDF\\main.py\" \"%1\""
+
+[HKEY_CURRENT_USER\Software\Classes\SystemFileAssociations\.rtf\Shell\ShellPDF.ConvertToPDF]
+@="Convert to PDF with ShellPDF"
+[HKEY_CURRENT_USER\Software\Classes\SystemFileAssociations\.rtf\Shell\ShellPDF.ConvertToPDF\command]
+@="C:\\Users\\adity\\AppData\\Local\\Programs\\Python\\Python314\\python.exe \"D:\\project\\ShellPDF\\main.py\" \"%1\""
+
+[HKEY_CURRENT_USER\Software\Classes\SystemFileAssociations\.docm\Shell\ShellPDF.ConvertToPDF]
+@="Convert to PDF with ShellPDF"
+[HKEY_CURRENT_USER\Software\Classes\SystemFileAssociations\.docm\Shell\ShellPDF.ConvertToPDF\command]
+@="C:\\Users\\adity\\AppData\\Local\\Programs\\Python\\Python314\\python.exe \"D:\\project\\ShellPDF\\main.py\" \"%1\""
+
+[HKEY_CURRENT_USER\Software\Classes\SystemFileAssociations\.xlsm\Shell\ShellPDF.ConvertToPDF]
+@="Convert to PDF with ShellPDF"
+[HKEY_CURRENT_USER\Software\Classes\SystemFileAssociations\.xlsm\Shell\ShellPDF.ConvertToPDF\command]
+@="C:\\Users\\adity\\AppData\\Local\\Programs\\Python\\Python314\\python.exe \"D:\\project\\ShellPDF\\main.py\" \"%1\""
+
+[HKEY_CURRENT_USER\Software\Classes\SystemFileAssociations\.pps\Shell\ShellPDF.ConvertToPDF]
+@="Convert to PDF with ShellPDF"
+[HKEY_CURRENT_USER\Software\Classes\SystemFileAssociations\.pps\Shell\ShellPDF.ConvertToPDF\command]
+@="C:\\Users\\adity\\AppData\\Local\\Programs\\Python\\Python314\\python.exe \"D:\\project\\ShellPDF\\main.py\" \"%1\""
+
+[HKEY_CURRENT_USER\Software\Classes\SystemFileAssociations\.ppsx\Shell\ShellPDF.ConvertToPDF]
+@="Convert to PDF with ShellPDF"
+[HKEY_CURRENT_USER\Software\Classes\SystemFileAssociations\.ppsx\Shell\ShellPDF.ConvertToPDF\command]
+@="C:\\Users\\adity\\AppData\\Local\\Programs\\Python\\Python314\\python.exe \"D:\\project\\ShellPDF\\main.py\" \"%1\""
+
+[HKEY_CURRENT_USER\Software\Classes\*\shell\ShellPDF.ConvertToPDF]
+@="Convert to PDF with ShellPDF"
+[HKEY_CURRENT_USER\Software\Classes\*\shell\ShellPDF.ConvertToPDF\command]
+@="C:\\Users\\adity\\AppData\\Local\\Programs\\Python\\Python314\\python.exe \"D:\\project\\ShellPDF\\main.py\" \"%1\""
