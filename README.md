@@ -1,6 +1,6 @@
 # ShellPDF
 
-ShellPDF is a Windows application for converting Microsoft Office and LibreOffice documents to PDF. It supports batch processing, multithreaded conversion queues, Windows Explorer shell integration, and fallback engine selection.
+ShellPDF is a Windows desktop application for converting Microsoft Office and LibreOffice documents to PDF in batch. It features multithreaded queue processing, Windows Explorer context menu integration, and headless CLI capabilities.
 
 ## Features
 
@@ -8,8 +8,8 @@ ShellPDF is a Windows application for converting Microsoft Office and LibreOffic
 * Headless LibreOffice CLI fallback when Microsoft Office is not available.
 * Multithreaded conversion queue with real-time progress metrics and ETA estimation.
 * Windows Explorer context menu integration for right-click conversion.
-* Single-instance application handling to prevent duplicate process spawning.
-* Dark mode interface built with CustomTkinter.
+* Single-instance IPC architecture to prevent duplicate window creation.
+* CustomTkinter dark and light mode interface supporting dynamic system theme synchronization.
 * Persistent conversion history and diagnostic logging.
 
 ## Supported Formats
@@ -23,28 +23,28 @@ ShellPDF is a Windows application for converting Microsoft Office and LibreOffic
 
 ## Installation
 
-### Windows Installer
+### Windows Setup Installer
 1. Download `ShellPDF-Setup-v1.0.0.exe` from the Releases section.
-2. Run the setup wizard to install the application, shortcuts, and Explorer right-click context menu.
+2. Run the setup wizard to install the application, shortcuts, and Explorer context menu.
 
 ### Portable Package
 1. Download `ShellPDF-v1.0.0-Portable.zip`.
-2. Extract the archive to a local folder and run `ShellPDF.exe`.
+2. Extract the archive to any local folder and run `ShellPDF.exe`.
 
 ## Usage
 
 ### Graphical Interface
-* Click **Add Files** or **Add Folder** to populate the queue.
+* Click **Add Files** or **Add Folder** to populate the conversion queue.
 * Click **Start Conversion** to process all queued documents.
 * Click **Open Output Folder** to access converted PDF files.
 
 ### Context Menu Usage
 * Right-click any supported file or group of files in Windows Explorer.
 * Select **Convert to PDF with ShellPDF**.
-* Selected files will automatically load into the running application instance.
+* Selected files will automatically load into the running application queue.
 
 ### Drag & Drop Usage
-* Drag supported documents directly from Windows Explorer into the application window.
+* Drag supported document files directly from Windows Explorer into the application window.
 
 ### Command Line Usage
 ```powershell
@@ -70,7 +70,7 @@ Below are references to application screenshots:
 
 1. **Main Window**: `docs/screenshots/main_window.png` (Application interface with file queue and metrics)
 2. **Context Menu**: `docs/screenshots/context_menu.png` (Windows Explorer right-click integration)
-3. **Conversion Progress**: `docs/screenshots/conversion_progress.png` (Progress dashboard and terminal log)
+3. **Conversion Progress**: `docs/screenshots/conversion_progress.png` (Progress dashboard and status bar)
 
 ## Building from Source
 
@@ -93,31 +93,16 @@ Below are references to application screenshots:
    ```powershell
    python -c "import unittest, sys; suite = unittest.defaultTestLoader.discover('tests'); res = unittest.TextTestRunner(stream=sys.stdout).run(suite); sys.exit(0 if res.wasSuccessful() else 1)"
    ```
-4. Build standalone executable and portable package:
+4. Build standalone executable and release packages:
    ```powershell
    python release.py
    ```
 
-## Project Structure
+## Roadmap
 
-```
-ShellPDF/
-├── app/                  # Application lifecycle, metadata, and IPC manager
-├── core/                 # Infrastructure (Config, Logger, Exceptions, History, Utilities)
-├── office/               # Microsoft Office COM automation and Queue Manager
-├── libreoffice/          # LibreOffice CLI engine manager
-├── gui/                  # CustomTkinter interface, Settings, and About dialogs
-├── registry/             # Windows Explorer registry integration
-├── installer/            # Inno Setup script and registry batch files
-├── icons/                # Multi-resolution ICO and PNG assets
-├── scripts/              # Code signing helper scripts
-└── tests/                # Unit and integration test suite
-```
-
-## Troubleshooting
-
-* **Microsoft Office COM Error**: Ensure Microsoft Office is installed and activated. If Office is absent, install LibreOffice to enable fallback conversion.
-* **Context Menu Not Appearing**: Run `python main.py --register-context-menu` or `installer/register_context_menu.bat` with standard user privileges.
+* Add PDF password protection options.
+* Add page range selection for document exports.
+* Add CLI progress output options.
 
 ## Contributing
 
@@ -130,17 +115,3 @@ ShellPDF/
 ## License
 
 This project is licensed under the MIT License. See [LICENSE](LICENSE) for details.
-
-## Roadmap
-
-* Add PDF password protection options.
-* Add page range selection for document exports.
-* Add CLI progress output options.
-
-## FAQ
-
-**Q: Does ShellPDF require internet access?**
-A: No. All conversions run locally on your system using your installed Office software.
-
-**Q: What happens if I convert a password-protected document?**
-A: Protected documents will log a conversion error and prompt for password removal before retry.

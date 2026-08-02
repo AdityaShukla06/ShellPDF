@@ -1,21 +1,15 @@
-# Python Bytecode & Cache
+# Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[cod]
 *$py.class
 .pytest_cache/
 .mypy_cache/
 
-# Build & Release Artifacts
+# Build & Release Output Directories
 build/
 dist/
 output/
 *.spec
-
-# IDE & Editor Configurations
-.idea/
-.vscode/
-*.swp
-*.swo
 
 # Virtual Environments
 .venv/
@@ -23,16 +17,23 @@ venv/
 ENV/
 env/
 
+# IDE & Editor Configurations
+.idea/
+.vscode/
+*.swp
+*.swo
+
 # Logs & Temporary Files
 *.log
 *.tmp
 *.temp
+logs/
 scratch/
 
-# Windows System Files
+# OS Generated Files
 Thumbs.db
 Desktop.ini
 ehthumbs.db
 
-# User AppData Storage
+# User AppData / IPC Runtime Files
 *.port

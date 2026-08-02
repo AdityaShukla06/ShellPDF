@@ -10,6 +10,17 @@ import customtkinter as ctk
 from app.metadata import APP_METADATA
 from core.constants import AppConstants
 from core.utils import SystemUtils
+from gui.theme import (
+    COLOR_ACCENT,
+    COLOR_ACCENT_HOVER,
+    COLOR_BG_CARD,
+    COLOR_BG_CARD_ALT,
+    COLOR_BG_MAIN,
+    COLOR_SUCCESS,
+    COLOR_TEXT_MUTED,
+    COLOR_TEXT_PRIMARY,
+    COLOR_TEXT_SECONDARY,
+)
 
 if TYPE_CHECKING:
     from gui.controller import AppController
@@ -23,32 +34,33 @@ class AboutDialog(ctk.CTkToplevel):
 
         self.controller: AppController = controller
         self.title("About ShellPDF")
-        self.geometry("520x520")
+        self.geometry("480x420")
         self.resizable(False, False)
-        self.configure(fg_color="#1A1B26")
+        self.configure(fg_color=COLOR_BG_MAIN)
 
         self.transient(master)
         self.grab_set()
 
-        self.grid_columnconfigure(0, weight=1)
+        self._build_ui()
 
-        # Header Logo & Title
-        header_frame = ctk.CTkFrame(self, fg_color="#24283B", corner_radius=8)
-        header_frame.pack(fill="x", padx=15, pady=15)
+    def _build_ui(self) -> None:
+        # Header Box
+        header_frame = ctk.CTkFrame(self, fg_color=COLOR_BG_CARD, corner_radius=8)
+        header_frame.pack(fill="x", padx=15, pady=(15, 10))
 
         lbl_app_name = ctk.CTkLabel(
             header_frame,
             text=APP_METADATA.name,
-            font=ctk.CTkFont(size=24, weight="bold"),
-            text_color="#C0CAF5",
+            font=ctk.CTkFont(size=20, weight="bold"),
+            text_color=COLOR_TEXT_PRIMARY,
         )
         lbl_app_name.pack(pady=(12, 2))
 
         lbl_version = ctk.CTkLabel(
             header_frame,
-            text=f"Version {APP_METADATA.version} (Build 2026)",
-            font=ctk.CTkFont(size=12, weight="bold"),
-            text_color="#7AA2F7",
+            text=f"Version {APP_METADATA.version} | {APP_METADATA.copyright}",
+            font=ctk.CTkFont(size=11, weight="bold"),
+            text_color=COLOR_ACCENT,
         )
         lbl_version.pack(pady=(0, 4))
 
@@ -56,44 +68,43 @@ class AboutDialog(ctk.CTkToplevel):
             header_frame,
             text=APP_METADATA.description,
             font=ctk.CTkFont(size=11),
-            text_color="#565F89",
-            wraplength=460,
+            text_color=COLOR_TEXT_SECONDARY,
+            wraplength=430,
         )
-        lbl_desc.pack(pady=(0, 12))
+        lbl_desc.pack(pady=(0, 10))
 
-        # Diagnostics Panel
-        diag_frame = ctk.CTkFrame(self, fg_color="#24283B", corner_radius=8)
-        diag_frame.pack(fill="both", expand=True, padx=15, pady=(0, 15))
+        # Diagnostics Box
+        diag_frame = ctk.CTkFrame(self, fg_color=COLOR_BG_CARD, corner_radius=8)
+        diag_frame.pack(fill="both", expand=True, padx=15, pady=(0, 10))
 
         lbl_diag_title = ctk.CTkLabel(
             diag_frame,
-            text="System Diagnostics & Engine Availability",
-            font=ctk.CTkFont(size=12, weight="bold"),
-            text_color="#9ECE6A",
+            text="System Diagnostics",
+            font=ctk.CTkFont(size=11, weight="bold"),
+            text_color=COLOR_SUCCESS,
         )
-        lbl_diag_title.pack(anchor="w", padx=15, pady=(12, 8))
+        lbl_diag_title.pack(anchor="w", padx=12, pady=(10, 6))
 
         engines = self.controller.get_engines_status()
         diag_info = [
             ("Python Runtime:", SystemUtils.get_python_version()),
-            ("Operating System:", f"{sys.platform} (Win32={SystemUtils.is_windows()})"),
-            ("Microsoft Office COM:", "Installed & Active" if engines["ms_office"] else "Not Detected / Unavailable"),
-            ("LibreOffice CLI:", "Installed & Active" if engines["libreoffice"] else "Not Detected"),
-            ("AppData Directory:", str(AppConstants.USER_APPDATA_DIR)),
-            ("Author & Copyright:", f"{APP_METADATA.author}\n{APP_METADATA.copyright}"),
+            ("Operating System:", sys.platform),
+            ("MS Office COM:", "Active" if engines["ms_office"] else "Not Available"),
+            ("LibreOffice CLI:", "Active" if engines["libreoffice"] else "Not Available"),
+            ("License:", "MIT License (Copyright (c) 2026 Aditya)"),
         ]
 
         txt_diag = ctk.CTkTextbox(
             diag_frame,
-            font=ctk.CTkFont(family="Consolas", size=11),
-            fg_color="#1F2335",
-            text_color="#C0CAF5",
-            corner_radius=6,
+            font=ctk.CTkFont(family="Consolas", size=10),
+            fg_color=COLOR_BG_CARD_ALT,
+            text_color=COLOR_TEXT_PRIMARY,
+            corner_radius=4,
         )
-        txt_diag.pack(fill="both", expand=True, padx=15, pady=(0, 12))
+        txt_diag.pack(fill="both", expand=True, padx=12, pady=(0, 10))
 
         for label, val in diag_info:
-            txt_diag.insert("end", f"{label:<22} {val}\n")
+            txt_diag.insert("end", f"{label:<20} {val}\n")
 
         txt_diag.configure(state="disabled")
 
@@ -101,10 +112,12 @@ class AboutDialog(ctk.CTkToplevel):
         btn_close = ctk.CTkButton(
             self,
             text="Close",
-            font=ctk.CTkFont(size=12, weight="bold"),
-            fg_color="#3D59A1",
-            hover_color="#41A6B5",
+            font=ctk.CTkFont(size=11, weight="bold"),
+            fg_color=COLOR_ACCENT,
+            hover_color=COLOR_ACCENT_HOVER,
+            text_color="#FFFFFF",
             command=self.destroy,
-            width=100,
+            width=90,
+            height=28,
         )
-        btn_close.pack(pady=(0, 15))
+        btn_close.pack(pady=(0, 12))

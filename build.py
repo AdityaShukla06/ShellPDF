@@ -97,9 +97,11 @@ def build_inno_setup_installer() -> None:
     # Locate ISCC.exe
     iscc_path = shutil.which("ISCC") or shutil.which("ISCC.exe")
     if not iscc_path:
+        user_appdata = os.getenv("LOCALAPPDATA", "")
         candidates = [
             Path(r"C:\Program Files (x86)\Inno Setup 6\ISCC.exe"),
             Path(r"C:\Program Files\Inno Setup 6\ISCC.exe"),
+            Path(user_appdata) / "Programs" / "Inno Setup 6" / "ISCC.exe",
             Path(r"C:\Program Files (x86)\Inno Setup 5\ISCC.exe"),
         ]
         for candidate in candidates:

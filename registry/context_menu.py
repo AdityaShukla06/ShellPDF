@@ -211,11 +211,20 @@ class WindowsRegistryManager(IRegistryManager):
         out_dir = PathUtils.sanitize_path(output_dir)
         out_dir.mkdir(parents=True, exist_ok=True)
 
-        reg_install, reg_uninstall = self.generate_reg_scripts(out_dir)
+        self.generate_reg_scripts(out_dir)
 
-        bat_install_content = f"""@echo off
+        bat_install_content = """@echo off
 echo Registering ShellPDF Context Menu...
-reg import "{reg_install.name}"
+set "EXE_PATH=%~dp0ShellPDF.exe"
+if not exist "%EXE_PATH%" set "EXE_PATH=%~dp0..\\ShellPDF.exe"
+if not exist "%EXE_PATH%" set "EXE_PATH=%~dp0..\\dist\\ShellPDF\\ShellPDF.exe"
+
+if exist "%EXE_PATH%" (
+    "%EXE_PATH%" --register-context-menu
+) else (
+    python "%~dp0..\\main.py" --register-context-menu
+)
+
 if %errorlevel% equ 0 (
     echo Successfully registered ShellPDF context menu!
 ) else (
@@ -224,9 +233,18 @@ if %errorlevel% equ 0 (
 pause
 """
 
-        bat_uninstall_content = f"""@echo off
+        bat_uninstall_content = """@echo off
 echo Unregistering ShellPDF Context Menu...
-reg import "{reg_uninstall.name}"
+set "EXE_PATH=%~dp0ShellPDF.exe"
+if not exist "%EXE_PATH%" set "EXE_PATH=%~dp0..\\ShellPDF.exe"
+if not exist "%EXE_PATH%" set "EXE_PATH=%~dp0..\\dist\\ShellPDF\\ShellPDF.exe"
+
+if exist "%EXE_PATH%" (
+    "%EXE_PATH%" --unregister-context-menu
+) else (
+    python "%~dp0..\\main.py" --unregister-context-menu
+)
+
 if %errorlevel% equ 0 (
     echo Successfully unregistered ShellPDF context menu!
 ) else (

@@ -69,25 +69,11 @@ class Application:
         )
         logger.info("Application initialization complete.")
 
-    def run(self, headless: bool = False) -> int:
-        """Run application event loop.
-
-        Args:
-            headless: If True, skips launching GUI window (useful for CLI/testing).
-        """
+    def run(self) -> int:
+        """Initialize application context."""
         try:
             self.initialize()
-
-            if headless:
-                logger.info("Headless mode requested. Exiting without GUI.")
-                return AppConstants.EXIT_SUCCESS
-
-            # Launch GUI
-            from gui.window import MainWindow
-
-            window = MainWindow(title=self._metadata.name, context=self.context)
-            return window.run()
-
+            return AppConstants.EXIT_SUCCESS
         except Exception as exc:
             logger.critical(f"Fatal application error: {exc}", exc_info=True)
             return AppConstants.EXIT_ERROR

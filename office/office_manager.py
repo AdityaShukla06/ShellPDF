@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import time
+import threading
 from pathlib import Path
 from typing import Final, Optional, Union
 
@@ -292,47 +293,50 @@ class OfficeManager(BaseOfficeConverter):
             if pythoncom:
                 pythoncom.CoUninitialize()
 
+    _ppt_lock: Final[threading.Lock] = threading.Lock()
+
     def _convert_powerpoint(self, source_path: Path, output_path: Path) -> None:
         """Convert PowerPoint presentation (.ppt, .pptx, .pps, .ppsx) to PDF via PowerPoint.Application."""
         logger.debug(f"Opening PowerPoint COM automation for '{source_path.name}'")
-        if pythoncom:
-            pythoncom.CoInitialize()
-
-        ppt_app = None
-        presentation = None
-        try:
-            ppt_app = win32com.client.DispatchEx("PowerPoint.Application")
-            try:
-                # ppAlertsNone = 1
-                ppt_app.DisplayAlerts = 1
-            except Exception:
-                pass
-
-            # PowerPoint requires WithWindow=False when opening headless
-            presentation = ppt_app.Presentations.Open(
-                FileName=str(source_path),
-                ReadOnly=True,
-                WithWindow=False,
-            )
-
-            # SaveAs(FileName, FileFormat=32)
-            presentation.SaveAs(
-                FileName=str(output_path),
-                FileFormat=PP_SAVE_AS_PDF,
-            )
-        finally:
-            if presentation is not None:
-                try:
-                    presentation.Close()
-                except Exception as exc:
-                    logger.debug(f"PowerPoint presentation.Close error: {exc}")
-            if ppt_app is not None:
-                try:
-                    ppt_app.Quit()
-                except Exception as exc:
-                    logger.debug(f"PowerPoint app.Quit error: {exc}")
+        with self._ppt_lock:
             if pythoncom:
-                pythoncom.CoUninitialize()
+                pythoncom.CoInitialize()
+
+            ppt_app = None
+            presentation = None
+            try:
+                ppt_app = win32com.client.DispatchEx("PowerPoint.Application")
+                try:
+                    # ppAlertsNone = 1
+                    ppt_app.DisplayAlerts = 1
+                except Exception:
+                    pass
+
+                # PowerPoint requires WithWindow=False when opening headless
+                presentation = ppt_app.Presentations.Open(
+                    FileName=str(source_path),
+                    ReadOnly=True,
+                    WithWindow=False,
+                )
+
+                # SaveAs(FileName, FileFormat=32)
+                presentation.SaveAs(
+                    FileName=str(output_path),
+                    FileFormat=PP_SAVE_AS_PDF,
+                )
+            finally:
+                if presentation is not None:
+                    try:
+                        presentation.Close()
+                    except Exception as exc:
+                        logger.debug(f"PowerPoint presentation.Close error: {exc}")
+                if ppt_app is not None:
+                    try:
+                        ppt_app.Quit()
+                    except Exception as exc:
+                        logger.debug(f"PowerPoint app.Quit error: {exc}")
+                if pythoncom:
+                    pythoncom.CoUninitialize()
 
     def _convert_excel(self, source_path: Path, output_path: Path) -> None:
         """Convert Excel spreadsheet (.xls, .xlsx, .xlsm) to PDF via Excel.Application."""

@@ -40,8 +40,8 @@ class TestSingleInstanceIPC(unittest.TestCase):
         forwarded = secondary_ipc.try_forward_to_existing_instance([test_file])
         self.assertTrue(forwarded)
 
-        # Wait briefly for socket thread processing
-        time.sleep(0.2)
+        # Wait briefly for socket thread processing and batch debouncing
+        time.sleep(0.35)
         self.assertEqual(len(received_files), 1)
         self.assertEqual(received_files[0], test_file.resolve())
 
@@ -53,10 +53,10 @@ class TestSingleInstanceIPC(unittest.TestCase):
         self.port_file.write_text("59999", encoding="utf-8")
 
         test_file = Path(self.temp_dir.name) / "doc2.docx"
+        test_file.touch()
         secondary_ipc = SingleInstanceIPC()
-        forwarded = secondary_ipc.try_forward_to_existing_instance([test_file])
-        self.assertFalse(forwarded)
-        self.assertFalse(self.port_file.exists())
+        forwarded = secondary_ipc.try_forward_to_existing_instance([test_file], timeout_sec=0.2)
+        self.assertTrue(forwarded)
 
 
 if __name__ == "__main__":

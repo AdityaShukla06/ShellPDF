@@ -1,134 +1,124 @@
-"""Application entry point for ShellPDF.
-
-Supports:
-- Desktop GUI launch
-- Single-instance IPC enforcement (forwards files to running instance)
-- Headless batch conversion
-- Position file arguments & drag-and-drop
-- Wildcard glob expansion (*.pptx, folder/*)
-- Context menu registration flags (--register-context-menu, --unregister-context-menu)
-"""
+"""Main Execution Entry Point for ShellPDF."""
 
 from __future__ import annotations
 
 import argparse
-import glob
-import os
 import sys
 from pathlib import Path
-
-# Add project root to sys.path
-PROJECT_ROOT = Path(__file__).resolve().parent
-if str(PROJECT_ROOT) not in sys.path:
-    sys.path.insert(0, str(PROJECT_ROOT))
 
 from app.application import Application
 from app.single_instance import SingleInstanceIPC
 from core.constants import AppConstants
-from core.logger import get_logger
+from core.logger import LoggerFactory, get_logger
 from registry.context_menu import WindowsRegistryManager
 
-logger = get_logger(__name__)
+# Initialize core logging before execution
+logger = LoggerFactory.setup_logger()
 
 
-def resolve_file_inputs(input_patterns: list[str]) -> list[Path]:
-    """Resolve file patterns, directories, and wildcards (*.pptx, folder/*) to concrete file paths."""
-    resolved_paths: list[Path] = []
-
-    for pattern in input_patterns:
-        p = Path(pattern)
-        if p.is_file():
-            resolved_paths.append(p.resolve())
-            continue
-        elif p.is_dir():
-            for root, _, files in os.walk(p):
-                for f_name in files:
-                    resolved_paths.append((Path(root) / f_name).resolve())
-            continue
-
-        # Try glob expansion (*.pptx, folder/*)
-        glob_matches = glob.glob(pattern, recursive=True)
-        for match in glob_matches:
-            match_p = Path(match)
-            if match_p.is_file():
-                resolved_paths.append(match_p.resolve())
-            elif match_p.is_dir():
-                for root, _, files in os.walk(match_p):
-                    for f_name in files:
-                        resolved_paths.append((Path(root) / f_name).resolve())
-
-    # Filter duplicates while preserving order
-    unique_paths: list[Path] = []
-    seen: set[Path] = set()
-    for path in resolved_paths:
-        if path not in seen:
-            seen.add(path)
-            unique_paths.append(path)
-
-    return unique_paths
-
-
-def main() -> int:
-    """Primary application entry point."""
+def parse_arguments() -> argparse.Namespace:
+    """Parse command-line arguments for ShellPDF."""
     parser = argparse.ArgumentParser(
-        description="ShellPDF - Office Document to PDF Batch Converter Application"
+        description="ShellPDF: Windows Office & LibreOffice to PDF Batch Converter",
     )
     parser.add_argument(
         "files",
         nargs="*",
-        help="Input files, directories, or wildcard patterns (*.pptx, folder/*) to convert or drag-and-drop onto ShellPDF.",
+        help="Input document file paths or wildcards to convert",
     )
     parser.add_argument(
         "--headless",
         action="store_true",
-        help="Run application in headless mode without displaying the GUI window.",
-    )
-    parser.add_argument(
-        "--config",
-        type=str,
-        default=None,
-        help="Custom configuration JSON file path.",
+        help="Run batch conversion in headless CLI mode without displaying GUI",
     )
     parser.add_argument(
         "--register-context-menu",
         action="store_true",
-        help="Register ShellPDF right-click context menu entries in Windows Explorer.",
+        help="Register Windows Explorer right-click context menu and exit",
     )
     parser.add_argument(
         "--unregister-context-menu",
         action="store_true",
-        help="Remove ShellPDF right-click context menu entries from Windows Explorer.",
+        help="Unregister Windows Explorer right-click context menu and exit",
+    )
+    parser.add_argument(
+        "--config",
+        type=str,
+        help="Custom configuration JSON file path",
     )
 
-    args = parser.parse_args()
+    return parser.parse_args()
 
-    # Handle Context Menu Registration CLI commands
+
+def resolve_file_inputs(raw_paths: list[str]) -> list[Path]:
+    """Resolve input document file paths, directories, or wildcards."""
+    input_files: list[Path] = []
+    if raw_paths:
+        for pattern in raw_paths:
+            p = Path(pattern)
+            if p.is_file():
+                input_files.append(p.resolve())
+            elif p.is_dir():
+                for f in p.rglob("*"):
+                    if f.is_file():
+                        input_files.append(f.resolve())
+            else:
+                parent = p.parent if p.parent.exists() else Path.cwd()
+                matched = list(parent.glob(p.name))
+                for m in matched:
+                    if m.is_file():
+                        input_files.append(m.resolve())
+    return input_files
+
+
+def main() -> int:
+    """Application main entry point."""
+    logger.info("=== ShellPDF Process Entry ===")
+
+    # 1. Parse Arguments
+    args = parse_arguments()
+    logger.info(f"Argument Parsing Complete: args={sys.argv[1:]}")
+
+    # Handle Context Menu Commands
+    reg_manager = WindowsRegistryManager()
     if args.register_context_menu:
-        reg_mgr = WindowsRegistryManager()
-        success = reg_mgr.register_context_menu()
+        logger.info("Registering Windows Explorer Context Menu...")
+        success = reg_manager.register_context_menu()
         return AppConstants.EXIT_SUCCESS if success else AppConstants.EXIT_ERROR
 
     if args.unregister_context_menu:
-        reg_mgr = WindowsRegistryManager()
-        success = reg_mgr.unregister_context_menu()
+        logger.info("Unregistering Windows Explorer Context Menu...")
+        success = reg_manager.unregister_context_menu()
         return AppConstants.EXIT_SUCCESS if success else AppConstants.EXIT_ERROR
 
-    # Resolve positional file arguments / drag-and-drop inputs
-    input_files: list[Path] = resolve_file_inputs(args.files) if args.files else []
+    # Resolve input file paths
+    input_files = resolve_file_inputs(args.files)
 
-    # Single-Instance Enforcement (only in GUI mode)
-    if not args.headless:
-        ipc = SingleInstanceIPC()
-        if ipc.try_forward_to_existing_instance(input_files):
-            # Files were forwarded to the already running primary instance. Exit cleanly.
-            return AppConstants.EXIT_SUCCESS
+    # 2. Check Single Instance Lock via Win32 Named Mutex BEFORE GUI Initialization
+    ipc = SingleInstanceIPC()
+    logger.info("IPC Connection Check: Attempting to acquire Win32 Named Mutex...")
+    is_primary = ipc.acquire_mutex()
 
+    if not is_primary:
+        logger.info("IPC Connection Check: Secondary instance detected.")
+        if input_files:
+            logger.info(f"IPC Forwarding: Forwarding {len(input_files)} files to primary instance...")
+            ipc.try_forward_to_existing_instance(input_files)
+        else:
+            logger.info("IPC Forwarding: No files provided to secondary process.")
+
+        logger.info("IPC Forwarding: Terminating secondary process immediately without GUI.")
+        return AppConstants.EXIT_SUCCESS
+
+    logger.info("IPC Connection Check: Primary instance confirmed. Initializing Application Context...")
+
+    # 3. Primary Process Setup
     config_path = Path(args.config) if args.config else None
     app = Application(config_path=config_path)
     app.initialize()
 
     if input_files:
-        logger.info(f"Resolved {len(input_files)} file inputs from CLI/drag-and-drop.")
+        logger.info(f"Resolved {len(input_files)} initial file inputs from CLI/Explorer.")
 
     if args.headless:
         if input_files:
@@ -140,25 +130,33 @@ def main() -> int:
             logger.info(
                 f"Headless CLI conversion complete: {summary.completed_items}/{summary.total_items} succeeded."
             )
+            ipc.stop_server()
             return AppConstants.EXIT_SUCCESS if summary.failed_items == 0 else AppConstants.EXIT_ERROR
 
         logger.info("Headless mode requested without files. Exiting.")
+        ipc.stop_server()
         return AppConstants.EXIT_SUCCESS
 
-    # Launch GUI with input files if provided
+    # 4. Construct MainWindow (EXACTLY ONE INSTANTIATION IN CODEBASE)
+    logger.info("MainWindow Creation: Instantiating primary MainWindow GUI...")
     from gui.window import MainWindow
 
     window = MainWindow(title=app.context.metadata.name, context=app.context)
 
-    # Start IPC server to listen for file inputs from secondary instances
-    ipc_server = SingleInstanceIPC(
-        on_files_received=lambda files: window.after(0, window.load_initial_files, files)
-    )
+    # 5. Start IPC Server to listen for file inputs from future secondary instances
+    def handle_ipc_files(files: list[Path]) -> None:
+        logger.info(f"IPC Event: Received {len(files)} files. Updating primary MainWindow queue.")
+        window.after(0, window.load_initial_files, files)
+        window.after(0, window.bring_to_front)
+
+    ipc_server = SingleInstanceIPC(on_files_received=handle_ipc_files)
     ipc_server.start_server()
 
     if input_files:
         window.load_initial_files(input_files)
 
+    # 6. Start Main Event Loop
+    logger.info("Main Loop Start: Launching CustomTkinter GUI main event loop...")
     try:
         return window.run()
     finally:

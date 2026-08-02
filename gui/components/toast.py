@@ -6,6 +6,15 @@ from typing import Callable, Optional
 
 import customtkinter as ctk
 
+from gui.theme import (
+    COLOR_ACCENT,
+    COLOR_ACCENT_HOVER,
+    COLOR_BG_CARD,
+    COLOR_BORDER,
+    COLOR_SUCCESS,
+    COLOR_TEXT_PRIMARY,
+)
+
 
 class ToastNotification(ctk.CTkFrame):
     """Slide-in modern Toast Notification banner overlay."""
@@ -21,10 +30,10 @@ class ToastNotification(ctk.CTkFrame):
     ) -> None:
         super().__init__(
             master,
-            fg_color="#24283B",
-            border_color="#3D59A1",
-            border_width=2,
-            corner_radius=8,
+            fg_color=COLOR_BG_CARD,
+            border_color=COLOR_BORDER,
+            border_width=1,
+            corner_radius=6,
         )
 
         self.master_win: ctk.CTk = master
@@ -38,7 +47,7 @@ class ToastNotification(ctk.CTkFrame):
             self,
             text=title,
             font=ctk.CTkFont(size=12, weight="bold"),
-            text_color="#9ECE6A",
+            text_color=COLOR_SUCCESS,
             anchor="w",
         )
         lbl_title.pack(anchor="w", padx=12, pady=(8, 2))
@@ -47,7 +56,7 @@ class ToastNotification(ctk.CTkFrame):
             self,
             text=message,
             font=ctk.CTkFont(size=11),
-            text_color="#C0CAF5",
+            text_color=COLOR_TEXT_PRIMARY,
             anchor="w",
         )
         lbl_msg.pack(anchor="w", padx=12, pady=(0, 8))
@@ -58,8 +67,9 @@ class ToastNotification(ctk.CTkFrame):
                 self,
                 text=action_text,
                 font=ctk.CTkFont(size=10, weight="bold"),
-                fg_color="#3D59A1",
-                hover_color="#41A6B5",
+                fg_color=COLOR_ACCENT,
+                hover_color=COLOR_ACCENT_HOVER,
+                text_color="#FFFFFF",
                 command=self._handle_action,
                 height=24,
                 width=90,
@@ -77,7 +87,7 @@ class ToastNotification(ctk.CTkFrame):
             self.on_action()
         self._dismiss()
 
-    def _dismiss() -> None:
+    def _dismiss(self) -> None:
         try:
             self.place_forget()
             self.destroy()
