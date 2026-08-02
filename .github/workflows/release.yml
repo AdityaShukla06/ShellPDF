@@ -29,16 +29,15 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
-          pip install Pillow PySide6 customtkinter darkdetect pywin32 pytest mypy pyinstaller
 
-      - name: Run Full Unit Test Suite
+      - name: Run Unit Test Suite
         run: |
           python -c "import logging; logging.disable(logging.CRITICAL); import unittest, sys; suite = unittest.defaultTestLoader.discover('tests'); res = unittest.TextTestRunner(stream=sys.stdout).run(suite); sys.exit(0 if res.wasSuccessful() else 1)"
 
       - name: Install Inno Setup
-        uses: chocolatey-community/chocolatey-packages@v1.1.0
-        with:
-          args: install innosetup -y
+        run: |
+          choco install innosetup -y
+          echo "C:\Program Files (x86)\Inno Setup 6" >> $env:GITHUB_PATH
 
       - name: Run Build Automation Pipeline
         run: |
@@ -52,9 +51,8 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: ShellPDF-Build-Artifacts
-          path: |
-            output/ShellPDF-Setup-v1.0.0.exe
-            output/ShellPDF-v1.0.0-Portable.zip
+          path: output/*
+          if-no-files-found: warn
 
   create-github-release:
     name: Publish GitHub Release
@@ -73,11 +71,9 @@ jobs:
           path: release-assets/
 
       - name: Create GitHub Release
-        uses: softprops/action-gh-release@v1
+        uses: softprops/action-gh-release@v2
         with:
-          files: |
-            release-assets/ShellPDF-Setup-v1.0.0.exe
-            release-assets/ShellPDF-v1.0.0-Portable.zip
+          files: release-assets/*
           body_path: RELEASE_NOTES.md
           draft: false
           prerelease: false
